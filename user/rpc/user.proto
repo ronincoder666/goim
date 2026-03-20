@@ -1,0 +1,24 @@
+syntax = "proto3";
+
+package user; // Protobuf包名
+
+// 编译命令
+// protoc --go_grpc_out=:. --go_out=. ./user.proto
+
+option go_package = "./user"; // Go路径包名
+
+
+service user {
+  rpc GetUser (GetUserRequest) returns (GetUserResponse) {}
+}
+
+message GetUserRequest {
+  int32 id = 1; // 用户ID
+}
+
+message GetUserResponse {
+  int32 id = 1; // 用户ID
+  string name = 2;
+  string email = 3;
+  string phone = 4;
+}

@@ -1,0 +1,29 @@
+syntax = "v1"
+
+info(
+    title: "User API"
+    desc: "API for managing user accounts and authentication."
+)
+
+type (
+    // 获取用户信息请求
+    GetUserReq {
+        // 用户ID
+        Id int32 `json:"id"`
+    }
+        // 获取用户信息响应
+    GetUserResp {
+        Id int32 `json:"id"`
+        Name string `json:"name"`
+        Email string `json:"email"`
+        Phone string `json:"phone"`
+    }
+)
+
+// 定义 user api 服务描述
+service user {
+    // 定义 api 请求 url、参数、响应 获取用户信息
+    @handler GetUser
+    get /GetUser (GetUserReq) returns (GetUserResp)
+}
+
