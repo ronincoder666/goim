@@ -9,16 +9,54 @@ option go_package = "./user"; // Go路径包名
 
 
 service user {
-  rpc GetUser (GetUserRequest) returns (GetUserResponse) {}
+  rpc GetUser (GetUserReq) returns (GetUserResp) {}
+  rpc CreateUser (CreateUserReq) returns (CreateUserResp) {}
+  rpc UpdateUser (UpdateUserReq) returns (UpdateUserResp) {}
+  rpc DeleteUser (DeleteUserReq) returns (DeleteUserResp) {}
 }
 
-message GetUserRequest {
+message CreateUserReq {
+  string name = 1;
+  string nikename = 2;
+  string phone = 3;
+  string gender = 4;
+  string password = 5;
+}
+
+message CreateUserResp {
   int32 id = 1; // 用户ID
 }
 
-message GetUserResponse {
+message UpdateUserReq {
+  int32 id = 1; // 用户ID
+  string nikename = 2;
+  string phone = 3;
+  string gender = 4;
+  string password = 5;
+}
+
+// 更新用户信息响应
+message UpdateUserResp {
+  int32  id = 1; // 用户ID
+}
+
+message DeleteUserReq {
+  int32 id = 1; // 用户ID
+}
+
+message DeleteUserResp {
+  int32 id = 1; // 用户ID
+}
+
+message GetUserReq {
+  int32 id = 1; // 用户ID
+}
+
+message GetUserResp {
   int32 id = 1; // 用户ID
   string name = 2;
-  string email = 3;
-  string phone = 4;
+  string phone = 3;
+  string nikename = 4;
+  string gender = 5;
+  string password = 6;
 }

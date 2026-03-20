@@ -3,13 +3,46 @@
 
 package types
 
+type CreateUserReq struct {
+	Name     string `json:"name"`
+	Nikename string `json:"nikename"`
+	Phone    string `json:"phone"`
+	Gender   string `json:"gender"`
+	Password string `json:"password"`
+}
+
+type CreateUserResp struct {
+	Id int32 `json:"id"`
+}
+
+type DeleteUserReq struct {
+	Id int32 `json:"id"`
+}
+
+type DeleteUserResp struct {
+	Id int32 `json:"id"`
+}
+
 type GetUserReq struct {
 	Id int32 `json:"id"`
 }
 
 type GetUserResp struct {
 	Id       int32  `json:"id"`
-	Name string `json:"name"`
-	Email    string `json:"email"`
+	Name     string `json:"name"`
+	Nikename string `json:"nikename"`
 	Phone    string `json:"phone"`
+	Gender   string `json:"gender"`
+}
+
+type UpdateUserReq struct {
+	Id       int32  `json:"id"`
+	Nikename string `json:"nikename"`
+	Phone    string `json:"phone"`
+	Gender   string `json:"gender"`
+	Password string `json:"password"`
+}
+
+type UpdateUserResp struct {
+	Id int32 `json:"id"`
 }

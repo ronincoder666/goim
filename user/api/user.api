@@ -1,29 +1,64 @@
 syntax = "v1"
 
-info(
-    title: "User API"
-    desc: "API for managing user accounts and authentication."
+info (
+	title: "User API"
+	desc:  "API for managing user accounts and authentication."
 )
 
 type (
-    // 获取用户信息请求
-    GetUserReq {
-        // 用户ID
-        Id int32 `json:"id"`
-    }
-        // 获取用户信息响应
-    GetUserResp {
-        Id int32 `json:"id"`
-        Name string `json:"name"`
-        Email string `json:"email"`
-        Phone string `json:"phone"`
-    }
+	// 获取用户信息请求
+	GetUserReq {
+		// 用户ID
+		Id int32 `json:"id"`
+	}
+	GetUserResp {
+		Id       int32  `json:"id"`
+		Name     string `json:"name"`
+		Nikename string `json:"nikename"`
+		Phone    string `json:"phone"`
+		Gender   string `json:"gender"`
+	}
+	CreateUserReq {
+		Name     string `json:"name"`
+		Nikename string `json:"nikename"`
+		Phone    string `json:"phone"`
+		Gender   string `json:"gender"`
+		Password string `json:"password"`
+	}
+	CreateUserResp {
+		Id int32 `json:"id"`
+	}
+	UpdateUserReq {
+		Id       int32  `json:"id"`
+		Nikename string `json:"nikename"`
+		Phone    string `json:"phone"`
+		Gender   string `json:"gender"`
+		Password string `json:"password"`
+	}
+	UpdateUserResp {
+		Id int32 `json:"id"`
+	}
+	DeleteUserReq {
+		Id int32 `json:"id"`
+	}
+	DeleteUserResp {
+		Id int32 `json:"id"`
+	}
 )
 
 // 定义 user api 服务描述
 service user {
-    // 定义 api 请求 url、参数、响应 获取用户信息
-    @handler GetUser
-    get /GetUser (GetUserReq) returns (GetUserResp)
+	// 定义 api 请求 url、参数、响应 获取用户信息
+	@handler GetUser
+	get /GetUser (GetUserReq) returns (GetUserResp)
+
+	@handler CreateUser
+	post /CreateUser (CreateUserReq) returns (CreateUserResp)
+
+	@handler UpdateUser
+	post /UpdateUser (UpdateUserReq) returns (UpdateUserResp)
+
+	@handler DeleteUser
+	delete /DeleteUser (DeleteUserReq) returns (DeleteUserResp)
 }
 

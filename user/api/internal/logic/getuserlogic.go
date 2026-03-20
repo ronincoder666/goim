@@ -28,7 +28,7 @@ func NewGetUserLogic(ctx context.Context, svcCtx *svc.ServiceContext) *GetUserLo
 }
 
 func (l *GetUserLogic) GetUser(req *types.GetUserReq) (resp *types.GetUserResp, err error) {
-	getUserResp, err := l.svcCtx.User.GetUser(l.ctx, &user.GetUserRequest{
+	getUserResp, err := l.svcCtx.User.GetUser(l.ctx, &user.GetUserReq{
 		Id: req.Id,
 	})
 
@@ -37,11 +37,11 @@ func (l *GetUserLogic) GetUser(req *types.GetUserReq) (resp *types.GetUserResp, 
 	}
 
 	resp = &types.GetUserResp{
-		Id:    getUserResp.Id,
-		Name:  getUserResp.Name,
-		Email: getUserResp.Email,
-		Phone: getUserResp.Phone,
+		Id:       getUserResp.Id,
+		Name:     getUserResp.Name,
+		Nikename: getUserResp.Nikename,
+		Phone:    getUserResp.Phone,
+		Gender:   getUserResp.Gender,
 	}
-
 	return
 }

@@ -14,11 +14,20 @@ import (
 )
 
 type (
-	GetUserRequest  = user.GetUserRequest
-	GetUserResponse = user.GetUserResponse
+	CreateUserReq  = user.CreateUserReq
+	CreateUserResp = user.CreateUserResp
+	DeleteUserReq  = user.DeleteUserReq
+	DeleteUserResp = user.DeleteUserResp
+	GetUserReq     = user.GetUserReq
+	GetUserResp    = user.GetUserResp
+	UpdateUserReq  = user.UpdateUserReq
+	UpdateUserResp = user.UpdateUserResp
 
 	User interface {
-		GetUser(ctx context.Context, in *GetUserRequest, opts ...grpc.CallOption) (*GetUserResponse, error)
+		GetUser(ctx context.Context, in *GetUserReq, opts ...grpc.CallOption) (*GetUserResp, error)
+		CreateUser(ctx context.Context, in *CreateUserReq, opts ...grpc.CallOption) (*CreateUserResp, error)
+		UpdateUser(ctx context.Context, in *UpdateUserReq, opts ...grpc.CallOption) (*UpdateUserResp, error)
+		DeleteUser(ctx context.Context, in *DeleteUserReq, opts ...grpc.CallOption) (*DeleteUserResp, error)
 	}
 
 	defaultUser struct {
@@ -32,7 +41,22 @@ func NewUser(cli zrpc.Client) User {
 	}
 }
 
-func (m *defaultUser) GetUser(ctx context.Context, in *GetUserRequest, opts ...grpc.CallOption) (*GetUserResponse, error) {
+func (m *defaultUser) GetUser(ctx context.Context, in *GetUserReq, opts ...grpc.CallOption) (*GetUserResp, error) {
 	client := user.NewUserClient(m.cli.Conn())
 	return client.GetUser(ctx, in, opts...)
+}
+
+func (m *defaultUser) CreateUser(ctx context.Context, in *CreateUserReq, opts ...grpc.CallOption) (*CreateUserResp, error) {
+	client := user.NewUserClient(m.cli.Conn())
+	return client.CreateUser(ctx, in, opts...)
+}
+
+func (m *defaultUser) UpdateUser(ctx context.Context, in *UpdateUserReq, opts ...grpc.CallOption) (*UpdateUserResp, error) {
+	client := user.NewUserClient(m.cli.Conn())
+	return client.UpdateUser(ctx, in, opts...)
+}
+
+func (m *defaultUser) DeleteUser(ctx context.Context, in *DeleteUserReq, opts ...grpc.CallOption) (*DeleteUserResp, error) {
+	client := user.NewUserClient(m.cli.Conn())
+	return client.DeleteUser(ctx, in, opts...)
 }

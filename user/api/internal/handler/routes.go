@@ -15,9 +15,24 @@ func RegisterHandlers(server *rest.Server, serverCtx *svc.ServiceContext) {
 	server.AddRoutes(
 		[]rest.Route{
 			{
+				Method:  http.MethodPost,
+				Path:    "/CreateUser",
+				Handler: CreateUserHandler(serverCtx),
+			},
+			{
+				Method:  http.MethodDelete,
+				Path:    "/DeleteUser",
+				Handler: DeleteUserHandler(serverCtx),
+			},
+			{
 				Method:  http.MethodGet,
 				Path:    "/GetUser",
 				Handler: GetUserHandler(serverCtx),
+			},
+			{
+				Method:  http.MethodPost,
+				Path:    "/UpdateUser",
+				Handler: UpdateUserHandler(serverCtx),
 			},
 		},
 	)
