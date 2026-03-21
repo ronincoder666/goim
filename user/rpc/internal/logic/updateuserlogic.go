@@ -3,7 +3,9 @@ package logic
 import (
 	"context"
 	"errors"
-	"github.com/ronincoder666/goim/user/models"
+	//"github.com/ronincoder666/goim/user/models"
+	models "github.com/ronincoder666/goim/user/models-gorm"
+
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
 
@@ -57,7 +59,7 @@ func (l *UpdateUserLogic) UpdateUser(in *user.UpdateUserReq) (*user.UpdateUserRe
 		existingUser.Password = in.Password
 	}
 
-	err = l.svcCtx.UserTestModel.Update(l.ctx, existingUser)
+	_, err = l.svcCtx.UserTestModel.Update(l.ctx, existingUser.Id, existingUser)
 	if err != nil {
 		return nil, status.Errorf(codes.Internal, "更新用户失败: %v", err)
 	}

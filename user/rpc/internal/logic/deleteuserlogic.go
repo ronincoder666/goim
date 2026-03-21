@@ -42,7 +42,7 @@ func (l *DeleteUserLogic) DeleteUser(in *user.DeleteUserReq) (*user.DeleteUserRe
 	}
 
 	// 删除用户
-	if err = l.svcCtx.UserTestModel.Delete(l.ctx, int64(in.Id)); err != nil {
+	if _, err = l.svcCtx.UserTestModel.Delete(l.ctx, int64(in.Id)); err != nil {
 		return nil, status.Errorf(codes.Internal, "删除用户失败: %v", err)
 	}
 	return &user.DeleteUserResp{Id: in.Id}, nil

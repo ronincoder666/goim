@@ -1,0 +1,1 @@
+Update(ctx context.Context, id int64, {{if .containsIndexCache}}newData{{else}}data{{end}} *{{.upperStartCamelObject}}) (int64, error)
