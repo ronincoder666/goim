@@ -1,4 +1,3 @@
-
 Name: usersrv.rpc
 ListenOn: 0.0.0.0:6001
 Etcd:
@@ -13,3 +12,25 @@ Cache:
   - Host: 127.0.0.1:6379
     Type: node
     Password: ""
+
+# MinIO  配置
+MinIO:
+  Endpoint: localhost:9000
+  AccessKey: minioadmin
+  SecretKey: minioadmin
+  UseSSL: false
+  AvatarBucket: user-avatars
+  DefaultBucket: user-files
+
+# 文件上传配置
+Upload:
+  MaxFileSize: 5242880  # 5MB
+  MaxMemory: 33554432   # 32MB
+  AllowedTypes:
+    - image/jpeg
+    - image/jpg
+    - image/png
+    - image/gif
+    - image/webp
+  AvatarPath: avatars
+  ChunkSize: 1048576    # 1MB 分块大小

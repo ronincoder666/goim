@@ -14,14 +14,32 @@ import (
 
 func UploadFileHandler(svcCtx *svc.ServiceContext) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
-		var req types.UploadFileReq
-		if err := httpx.Parse(r, &req); err != nil {
+		// 先解析multipart表单，限制最大内存使用
+		err := r.ParseMultipartForm(10 << 20) // 10MB最大内存
+		if err != nil {
 			httpx.ErrorCtx(r.Context(), w, err)
 			return
 		}
 
+		// 获取category参数
+		category := r.FormValue("category")
+		if category == "" {
+			category = "avatar" // 默认分类为头像
+		}
+
+		// 获取上传的文件
+		file, header, err := r.FormFile("filename")
+		if err != nil {
+			httpx.ErrorCtx(r.Context(), w, err)
+			return
+		}
+		defer file.Close()
+
+		// 直接传递参数，不通过httpx.Parse
 		l := logic.NewUploadFileLogic(r.Context(), svcCtx)
-		resp, err := l.UploadFile(&req)
+		resp, err := l.UploadFile(&types.UploadFileReq{
+			Category: category,
+		}, file, header) // 直接传递category，而不是整个req结构体
 		if err != nil {
 			httpx.ErrorCtx(r.Context(), w, err)
 		} else {

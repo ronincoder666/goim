@@ -7,3 +7,12 @@ UserSrvRpc:
     Hosts:
       - 127.0.0.1:2379
     Key: usersrv.rpc
+
+
+Upload:
+  MaxFileSize: 5242880  # 5MB
+  AllowedTypes:
+    - "image/"
+    - "application/pdf"
+    - "text/"
+  MaxMemory: 10485760  # 10MB
