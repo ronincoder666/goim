@@ -1,0 +1,253 @@
+syntax = "v1"
+
+info (
+	title:   "用户微服务 api"
+	desc:    "提供用户微服务相关功能的 HTTP API 接口"
+	version: "1.0"
+)
+
+type (
+	// 基础响应包装
+	BaseResp {
+		Code    int32       `json:"code"` // 状态码
+		Message string      `json:"message"` // 消息
+		Data    interface{} `json:"data"` // 数据
+	}
+	// 空请求
+	EmptyReq  {}
+	// 空响应
+	EmptyResp {
+		Success bool `json:"success"` // 是否成功
+	}
+	// 用户设置请求
+	UserSettingsReq {
+		UserID         string `json:"user_id"` // 用户ID
+		RealName       string `json:"real_name,optional"` // 真实姓名
+		IdCard         string `json:"id_card,optional"` // 身份证号码
+		IsFriendVerify int64  `json:"is_friend_verify,optional"` // 是否需要验证好友
+		IsNotice       int64  `json:"is_notice,optional"` // 新消息提示音
+	}
+	// 绑定手机号请求
+	BindPhoneReq {
+		Phone  string `json:"phone"` // 手机号
+		UserId string `json:"user_id"` // 用户id
+		Code   string `json:"code,optional"` // 验证码（可选）
+		CodeID string `json:"code_id,optional"` // 验证码编号（可选）
+	}
+	// 绑定邮箱请求
+	BindEmailReq {
+		Email  string `json:"email"` // 邮箱
+		UserId string `json:"user_id"` // 用户id
+		Code   string `json:"code,optional"` // 验证码（可选）
+		CodeID string `json:"code_id,optional"` // 验证码编号（可选）
+	}
+	// 忘记密码请求
+	UserForgetPwdReq {
+		Account  string `json:"account"` // 登录账号(支持用户名,手机号登录)
+		Type     string `json:"type"` // 账号类型: email-邮箱, phone-手机号
+		Password string `json:"password"` // 新密码
+		Code     string `json:"code"` // 验证码
+		CodeID   string `json:"code_id"` // 验证码编号
+	}
+	// 修改密码请求
+	UserChangePwdReq {
+		Type        string `json:"type"` // 验证类型: email-邮箱, phone-手机号
+		OldPassword string `json:"old_password"` // 原密码
+		Account     string `json:"account,optional"` // 账号
+		Password    string `json:"password"` // 新密码
+		Code        string `json:"code,optional"` // 验证码（可选）
+		CodeID      string `json:"code_id,optional"` // 验证码编号（可选）
+	}
+	// 检测Token请求
+	UserCheckTokenReq {
+		Token string `json:"token"` // JWT Token
+		IP    string `json:"ip,optional"` // 客户端IP
+	}
+	// 检测Token响应
+	UserCheckTokenResp {
+		Token string   `json:"token,optional"` // 新的Token（如果为空表示不需要更新）
+		Info  UserInfo `json:"info"` // 用户信息
+	}
+	// 获取用户信息请求
+	UserInfoReq {
+		UserID string `json:"userID"` // 用户ID
+	}
+	// 获取用户信息响应
+	UserInfoResp {
+		Info UserInfo `json:"info"` // 用户信息
+	}
+	// 用户注册请求
+	UserRegisterReq {
+		RegType  string `json:"reg_type"` //注册方式:phone手机号注册，email邮箱注册，wxminip 微信小程序
+		Account  string `json:"account"` //手机号注册时填写手机号 邮箱注册时填写邮箱地址
+		Code     string `json:"code"` // 验证码 微信注册填code
+		CodeID   string `json:"code_id"` // 验证码ID
+		Password string `json:"password"` // 密码
+		Name     string `json:"name"` // 用户名
+		Avatar   string `json:"avatar"` // 头像
+		Sex      int64  `json:"sex"` //  性别
+	}
+	// 用户注册响应
+	UserRegisterResp {
+		UserId string `json:"user_id"`
+	}
+	// 用户登录请求
+	UserLoginReq {
+		LoginType string `json:"login_type"` //注册方式:phone手机号登录，email邮箱登录
+		Account   string `json:"account"` //手机号登录时填写手机号 邮箱登录时填写邮箱地址
+		Password  string `json:"password"` // 密码
+	}
+	// 用户登录响应
+	UserLoginResp {
+		Info  UserInfo `json:"user_info"` // 用户信息
+		Token JwtToken `json:"jwt_token"` // JWT令牌
+	}
+	// 用户信息
+	UserInfo {
+		Id     string `json:"id"` // 用户ID
+		Name   string `json:"name"` // 用户名
+		Mail   string `json:"mail"` // 邮箱
+		Phone  string `json:"phone"` // 手机号
+		Avatar string `json:"avatar"` // 头像
+		Sex    int64  `json:"sex"` //  性别
+	}
+	// JWT令牌
+	JwtToken {
+		AccessToken  string `json:"accessToken"` // JWT令牌
+		RefreshToken string `json:"refreshToken"` // JWT 刷新令牌
+		AccessExpire int64  `json:"accessExpire"` // 令牌过期时间
+		RefreshAfter int64  `json:"refreshAfter"` // 刷新令牌过期时间
+	}
+	// 生成验证码请求参数
+	UserCaptchaReq {
+		Account string `json:"account"` //短信验证时填写手机号,邮箱验证时填写邮箱
+		Type    string `json:"type"` //验证方式:短信验证 phone,图片验证码 image,邮箱验证 email
+		Use     string `json:"use"` // 验证码用途
+		Code    string `json:"code, optional"` // 验证码 微信注册填code
+		CodeID  string `json:"code_id, optional"` // 验证码ID
+		IP      string `json:"ip, optional"` // 验证码IP
+	}
+	// 生成验证码响应参数
+	UserCaptchaResp {
+		Code   string `json:"code"` // 验证码 微信注册填code
+		CodeID string `json:"code_id"` // 验证码ID
+		Expire int64  `json:"expire"` // 验证码过期时间 10 分钟
+	}
+	// 单次上传请求（Base64编码，适合小文件）请求参数（form-data格式）
+	UploadFileReq {
+		Category string `form:"category,optional"` // 文件分类
+	}
+	// 流式上传请求 TODO
+	UploadFileStreamReq {
+		Filename    string `json:"filename"` // 文件名
+		FileData    string `json:"fileData"` // 文件数据（Base64编码）
+		ContentType string `json:"contentType"` // 文件类型
+		FileSize    int64  `json:"fileSize"` // 文件大小
+		Category    string `json:"category"` // 文件分类
+		ChunkSize   int64  `json:"chunkSize,optional"` // 分块大小
+	}
+	// 流式上传分块请求 TODO
+	UploadFileChunkReq {
+		UploadId   string `json:"uploadId"` // 上传ID
+		ChunkIndex int64  `json:"chunkIndex"` // 分块索引
+		ChunkData  string `json:"chunkData"` // 分块数据（Base64）
+		IsLast     bool   `json:"isLast"` // 是否最后一块
+	}
+	// 流式上传完成请求 TODO
+	UploadFileCompleteReq {
+		UploadId string `json:"uploadId"` // 上传ID
+		Md5Hash  string `json:"md5Hash"` // 文件MD5
+	}
+	// 上传响应参数
+	UploadFileResp {
+		Code    int32    `json:"code"` // 状态码
+		Message string   `json:"message"` // 成功/错误信息
+		Data    FileInfo `json:"data"` // 详情
+	}
+	// 流式上传初始化响应数据  TODO
+	UploadFileStreamInitData {
+		UploadId string `json:"upload_id"` // 上传ID
+	}
+	// 流式上传初始化响应 TODO
+	UploadFileStreamInitResp {
+		Code    int32                    `json:"code"` // 状态码
+		Message string                   `json:"message"` // 消息
+		Data    UploadFileStreamInitData `json:"data"` // 初始化数据
+	}
+	// 文件元信息
+	FileInfo {
+		FileID      string `json:"file_id"` // 文件唯一ID
+		FileName    string `json:"filename"` // 文件名
+		FileUrl     string `json:"file_url"` // 文件访问URL
+		MinioKey    string `json:"minio_key"` // MinIO中的对象键
+		FileSize    int64  `json:"file_size"` // 文件大小
+		ContentType string `json:"content_type"` // 文件类型
+		UploadTime  string `json:"upload_time"` // 上传时间
+		Category    string `json:"category"` // 文件分类
+		Md5Hash     string `json:"md5_hash"` // 文件MD5
+	}
+)
+
+// 定义 user api 服务描述
+service usersrv {
+	// 定义 api 请求url、参数、响应 用户注册
+	@handler userRegister
+	post /userRegister (UserRegisterReq) returns (BaseResp)
+
+	// 定义 api 请求url、参数、响应 用户登录
+	@handler userLogin
+	post /userLogin (UserLoginReq) returns (BaseResp)
+
+	// 定义 api 请求url、参数、响应 生成并获取验证码
+	@handler userCaptcha
+	post /userCaptcha (UserCaptchaReq) returns (BaseResp)
+
+	// 定义 api 请求url、参数、响应 单次文件上传（适合小文件 < 5MB）最终存储到 MinIO 中
+	@handler UploadFile
+	post /UploadFile (UploadFileReq) returns (BaseResp)
+
+	// 定义 api 请求url、参数、响应 流式文件上传（适合大文件）最终存储到 MinIO 中
+	@handler UploadFileStream
+	post /UploadFileStream (UploadFileStreamReq) returns (BaseResp)
+
+	// 定义 api 请求url、参数、响应 忘记密码（通过验证码找回）
+	@handler forgetPassword
+	post /forgetPassword (UserForgetPwdReq) returns (BaseResp)
+}
+
+@server (
+	prefix:     /v1/auth
+	group:      auth
+	middleware: CheckTokenMiddleware
+)
+// 定义 user api 服务描述 需要 token 校验
+service usersrv {
+	// 获取用户信息
+	@handler userInfo
+	get /userInfo (EmptyReq) returns (BaseResp)
+
+	// 获取用户详情信息
+	@handler userDetail
+	post /userDetail (UserInfoReq) returns (BaseResp)
+
+	// 修改密码（需要原密码）
+	@handler userChangePwd
+	post /userChangePwd (UserChangePwdReq) returns (BaseResp)
+
+	// 用户退出登录
+	@handler userLogout
+	post /userLogout (EmptyReq) returns (BaseResp)
+
+	// 用户设置
+	@handler userSettings
+	post /userSettings (UserSettingsReq) returns (BaseResp)
+
+	// 绑定手机号
+	@handler bindPhone
+	post /bindPhone (BindPhoneReq) returns (BaseResp)
+
+	// 绑定邮箱
+	@handler bindEmail
+	post /bindEmail (BindEmailReq) returns (BaseResp)
+}
+

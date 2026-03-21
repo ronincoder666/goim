@@ -1,0 +1,9 @@
+Name: usersrv
+Host: 0.0.0.0
+Port: 6002
+
+UserSrvRpc:
+  Etcd:
+    Hosts:
+      - 127.0.0.1:2379
+    Key: usersrv.rpc

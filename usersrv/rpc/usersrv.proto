@@ -1,0 +1,232 @@
+syntax = "proto3"; // 指定 proto 版本
+
+package usersrv; // 默认包名
+
+// 编译命令
+// --go-grpc_out 对 GRPC 的支持
+// --go_out 对 Go 标准消息体转化的支持
+// protoc --go-grpc_out=:. --go_out=. ./user.proto
+
+// goctl rpc protoc usersrv.proto -go_out=. -go-grpc_out=. --zrpc_out=.
+
+option go_package = "./user"; // Go包路径
+
+// 定义 UserManage 服务名
+service UserManage {
+  // 用户注册
+  rpc userRegister(UserRegisterReq) returns(UserRegisterResp);
+
+  // 用户登录
+  rpc userLogin(UserLoginReq) returns(UserLoginResp);
+
+  // 用户退出
+  rpc userLogout(UserInfoReq) returns(Empty);
+
+  // 忘记密码
+  rpc userForgetPwd(UserForgetPwdReq) returns(Empty);
+
+  // 检测 token
+  rpc userCheckToken(UserCheckTokenReq) returns(UserCheckTokenResp);
+
+  // 修改密码
+  rpc userChangePwd(UserChangePwdReq) returns(Empty);
+
+  // 获取用户信息
+  rpc userInfo(UserInfoReq) returns(UserInfo);
+
+  // 生成验证码
+  rpc userCaptcha(UserCaptchaReq)returns(UserCaptchaResp);
+
+  // 单次文件上传（适合小文件 < 5MB）最终存储到 MinIO 中
+  rpc UploadFile(UploadFileReq) returns(UploadFileResp);
+
+  // 流式文件上传（适合大文件）最终存储到 MinIO 中
+  rpc UploadFileStream(stream UploadFileStreamReq) returns(UploadFileResp);
+
+  // 用户设置
+  rpc UserSettings(UserSettingsReq) returns(Empty);
+
+  // 绑定手机号
+  rpc BindPhone(BindPhoneReq) returns(Empty);
+
+  // 绑定邮箱
+  rpc BindEmail(BindEmailReq) returns(Empty);
+}
+
+// 用户设置请求参数
+message UserSettingsReq{
+  int64 userId = 1; // 用户id
+  string realName = 2; // 真实姓名
+  string IdCard = 3; // 身份证号码
+  int64 IsFriendVerify = 4; // 是否需要验证好友
+  int64 IsNotice = 5; // 新消息提示音
+}
+
+// 绑定手机号请求参数
+message BindPhoneReq{
+  string phone = 1; // 手机号
+  int64 userId = 2; // 用户id
+  string code = 3; //验证码
+  string codeID = 4; //验证码编号
+}
+
+// 绑定邮箱请求参数
+message BindEmailReq{
+  string email = 1; // 邮箱
+  int64 userId = 2; // 用户id
+  string code = 3; //验证码
+  string codeID = 4; //验证码编号
+}
+
+// 获取用户信息请求参数
+message UserInfoReq {
+  int64 userID = 1; // 用户ID
+}
+
+// 忘记密码请求参数
+message UserForgetPwdReq{
+  string account = 1; //登录账号(支持用户名,手机号登录) 账号密码登录时需要填写
+  string type = 2; //账号类型: email:邮箱 phone:手机号
+  string password = 3; //密码
+  string code = 4; //验证码
+  string codeID = 5; //验证码编号
+}
+
+// 修改密码请求参数
+message  UserChangePwdReq{
+  string type = 1;//验证类型: email:邮箱 phone:手机号
+  string oldPassword= 2;//输入原密码修改密码
+  string account = 3;
+  int64 userID = 4; // 用户ID
+  string password = 5;//新密码
+  string code = 6;//验证码
+  string codeID = 7;//验证码编号
+}
+
+// 空对象
+message Empty {
+}
+
+message UserCheckTokenReq{
+  string token = 1; //  token
+  string ip = 2;  //  ip
+  string authType = 3; // user(普通用户),open(开放第三方认证)
+}
+
+message UserCheckTokenResp{
+  string token = 1;  //如果时间不多会更新jwt，需要判断jwt是否为“” 如果不为空，则需要更新用户的token
+  UserInfo info = 2; // 用户信息
+}
+
+// 用户登录请求参数
+message UserLoginReq {
+  string account = 1; // 登录账号(支持邮箱,手机号登录) 账号密码登录时需要填写
+  string password = 2; // 密码，建议 md5 转换 密码登录时需要填写
+  string loginType = 3; //验证类型 phone或者mail
+}
+
+// 用户登录响应参数
+message UserLoginResp {
+  UserInfo info = 1;
+  JwtToken token =2;
+}
+
+//用户属性信息
+message UserInfo{
+  int64  id = 1;  // 用户ID
+  string name = 2; // 用户名
+  string mail = 3; // 邮箱
+  string phone = 4; // 手机号
+  string avatar = 5; // 头像
+  int64  sex = 6; // 性别
+}
+
+// 用户token信息
+message JwtToken{
+  string accessToken = 1;  // 访问令牌
+  string refreshToken = 2; // 刷新令牌
+  int64 accessExpire = 3; // 访问令牌过期时间
+  int64 refreshAfter = 4; // 刷新令牌过期时间
+}
+
+// 用户注册请求参数
+message UserRegisterReq {
+  string regType = 1;  //注册方式:phone手机号注册，email邮箱注册，wxminip 微信小程序
+  string account = 2;  //手机号注册时填写手机号 邮箱注册时填写邮箱地址
+  string code = 3;     //验证码 微信注册填code
+  string codeID = 4;   //验证码编号 微信注册填state
+  string password = 5; //密码
+  string name = 6;    // 用户名
+  string avatar = 7;  // 头像
+  int64 sex = 8;      // 性别
+}
+
+// 用户注册响应参数
+message UserRegisterResp {
+  int64 userId = 1;
+}
+
+// 生成验证码请求参数
+message UserCaptchaReq{
+  string account = 1; //短信验证时填写手机号,邮箱验证时填写邮箱
+  string type = 2;  //验证方式:短信验证,图片验证码,邮箱验证
+  string use = 3; //验证码用途
+  string codeID = 4;  //验证码编码
+  string code = 5;  //验证码
+  string ip = 6;  //透传请求的 ip
+}
+
+// 生成验证码响应参数
+message UserCaptchaResp{
+  string codeID = 1;//验证码编码
+  string code = 2;//验证码
+  int64 expire = 3;//过期时间
+}
+
+// 单次上传请求（Base64编码，适合小文件）
+message UploadFileReq {
+  string filename = 1;     // 文件名
+  bytes file_data = 2;      // 文件内容（二进制或base64）
+  string content_type = 3;  // 文件类型，如 image/jpeg, application/pdf 这里目前只适用上传头像
+  int64 file_size = 4;      // 文件大小
+  string bucket = 5;        // 存储桶名称（可选）
+  string category = 6;      // 文件分类：avatar, document, image等，此处目前为 avatar
+}
+
+// 流式上传请求（分块上传，适合大文件）
+message UploadFileStreamReq {
+  oneof data {
+    FileMetadata metadata = 1;  // 第一个包发送元数据
+    bytes chunk = 2;            // 后续包发送文件块
+  }
+}
+
+// 文件元数据
+message FileMetadata {
+  string filename = 1;     // 文件名
+  string content_type = 2; // 文件类型
+  int64 file_size = 3;     // 文件总大小
+  string bucket = 4;       // 存储桶
+  string category = 5;     // 文件分类
+  string chunk_size = 6;   // 分块大小
+}
+
+// 上传响应
+message UploadFileResp {
+  int32 code = 1;          // 状态码：200成功，500失败
+  string message = 2;       // 响应消息
+  FileInfo data = 3;       // 文件信息
+}
+
+// 文件信息
+message FileInfo {
+  string file_id = 1;      // 文件唯一ID
+  string filename = 2;     // 文件名
+  string file_url = 3;     // 文件访问URL
+  string minio_key = 4;    // MinIO中的对象键
+  int64 file_size = 5;     // 文件大小
+  string content_type = 6; // 文件类型
+  string upload_time = 7;  // 上传时间
+  string category = 8;     // 文件分类
+  string md5_hash = 9;    // 文件MD5哈希（可选，用于校验）
+}

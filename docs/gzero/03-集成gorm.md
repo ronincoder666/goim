@@ -424,7 +424,7 @@ type Order struct {
 
 使用goctl 生成新的 model
 ```shell
-goctl model mysql ddl --src user.sql --dir "./models-gorm/" -c --home="/Users/xxx/.goctl
+goctl model mysql ddl --src usersrv.sql --dir "./models-gorm/" -c --home="/Users/xxx/.goctl
 ```
 
 --home: 指定的是当前的修改的goctl 模版路径

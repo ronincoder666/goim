@@ -24,9 +24,10 @@ func (m *default{{.upperStartCamelObject}}Model) Delete(ctx context.Context, {{.
     {{if .withCache}}
     // 删除相关缓存
     {{.keys}}
-	if err := m.DelCacheCtx(ctx, userTestIdKey, userTestNameKey, userTestPhoneKey); err != nil {
-		logx.WithContext(ctx).Errorf("delete cache error:%+v", err)
-	}
+    err := m.DelCacheCtx(ctx, {{.keyValues}})
+    if err != nil {
+        logx.WithContext(ctx).Errorf("delete cache error:%+v", err)
+    }
     {{end}}
 
     return result.RowsAffected, nil
