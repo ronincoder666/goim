@@ -3,6 +3,8 @@ module github.com/ronincoder666/goim
 go 1.25.0
 
 require (
+	github.com/jordan-wright/email v4.0.1-0.20210109023952-943e75fe5223+incompatible
+	github.com/spf13/cast v1.10.0
 	github.com/zeromicro/go-zero v1.10.0
 	google.golang.org/grpc v1.79.3
 	google.golang.org/protobuf v1.36.11
