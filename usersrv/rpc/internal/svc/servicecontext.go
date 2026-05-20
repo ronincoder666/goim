@@ -8,6 +8,7 @@ import (
 	"github.com/ronincoder666/goim/pkg/cache"
 	"github.com/ronincoder666/goim/pkg/utils"
 	"github.com/ronincoder666/goim/usersrv/models"
+	"github.com/ronincoder666/goim/usersrv/rpc/internal/bloom"
 	"github.com/ronincoder666/goim/usersrv/rpc/internal/config"
 	"github.com/zeromicro/go-zero/core/logx"
 	"github.com/zeromicro/go-zero/core/stores/sqlx"
@@ -34,6 +35,9 @@ type ServiceContext struct {
 	Captcha *cache.Captcha
 	// 验证码限制
 	CaptchaLimit CaptchaLimit
+
+	// 布隆过滤器
+	BloomFilter *bloom.BloomFilter
 
 	// 关闭函数
 	ShutdownFuncs []func()
@@ -89,6 +93,12 @@ func NewServiceContext(c config.Config) *ServiceContext {
 
 	// 初始化用户ID生成器
 	svc.initUserID()
+
+	// 初始化布隆过滤器
+	if err := svc.initBloomFilter(); err != nil {
+		logx.Errorf("初始化布隆过滤器失败: %v", err)
+		// 不panic，允许降级运行
+	}
 
 	return svc
 
@@ -229,6 +239,103 @@ func (s *ServiceContext) initUserID() {
 	nodeID := utils.GetNodeID(s.Config.Cache, s.Config.Name)
 	s.UserID = utils.NewSnowFlake(nodeID)
 	s.NodeID = nodeID
+}
+
+// initBloomFilter 初始化布隆过滤器
+func (s *ServiceContext) initBloomFilter() error {
+	bfConfig := s.Config.BloomFilter
+
+	// 检查是否启用布隆过滤器
+	if !bfConfig.Enable {
+		logx.Info("布隆过滤器未启用（配置关闭）")
+		return nil
+	}
+
+	// 设置合理的布隆过滤器参数
+	if bfConfig.ExpectedElements == 0 {
+		bfConfig.ExpectedElements = 1500000 // 150万容量
+	}
+	if bfConfig.FalsePositiveRate == 0 {
+		bfConfig.FalsePositiveRate = 0.01 // 1%错误率
+	}
+
+	// 创建布隆过滤器
+	bloomFilter, err := bloom.NewBloomFilter(&bfConfig)
+	if err != nil {
+		// 可以根据实际情况决定是否panic
+		// 如果布隆过滤器不是必须的，可以记录日志并继续
+		logx.Errorf("初始化布隆过滤器失败: %v", err)
+		return fmt.Errorf("创建布隆过滤器失败: %w", err)
+	}
+
+	s.BloomFilter = bloomFilter
+
+	// 初始化同步管理器
+	//if bfConfig.EnableAutoSync {
+	//	// 创建同步管理器配置
+	//	syncConfig := bfConfig.Sync
+	//	// 调整配置以减少内存使用
+	//	if syncConfig.QueryPageSize > 2000 {
+	//		syncConfig.QueryPageSize = 1000 // 降低分页大小
+	//	}
+	//	if syncConfig.BatchSize > 200 {
+	//		syncConfig.BatchSize = 100 // 降低批处理大小
+	//	}
+	//	if syncConfig.WorkerCount > 5 {
+	//		syncConfig.WorkerCount = 3 // 减少工作协程
+	//	}
+	//	if syncConfig.MaxConcurrent > 10 {
+	//		syncConfig.MaxConcurrent = 5 // 减少并发数
+	//	}
+	//	if syncConfig.RateLimit > 2000 {
+	//		syncConfig.RateLimit = 1000 // 降低速率限制
+	//	}
+	//	//// 使用混合模式，减少全量同步频率
+	//	//syncConfig.SyncMode = "hybrid"
+	//	//syncConfig.FullSyncInterval = 24 * time.Hour // 每天全量同步一次
+	//	//syncConfig.IncrSyncInterval = 1 * time.Hour  // 每小时增量同步一次
+	//
+	//	// 提高处理速度的配置
+	//	syncConfig.SyncMode = "full"                // 只使用全量同步，简化逻辑
+	//	syncConfig.FullSyncInterval = 6 * time.Hour // 每6小时全量同步一次
+	//	syncConfig.WorkerCount = 8                  // 增加工作协程
+	//	syncConfig.BatchSize = 100                  // 批处理大小
+	//	syncConfig.QueryPageSize = 5000             // 增加每页查询数量
+	//	syncConfig.MaxConcurrent = 8                // 增加并发数
+	//	syncConfig.RateLimit = 2000                 // 提高速率限制
+	//	syncConfig.EnableMetrics = false            // 关闭监控减少开销
+	//	syncConfig.EnableCheckpoint = true          // 保持检查点
+	//	syncConfig.QueryCursorSize = 10000          // 增加游标大小
+	//
+	//	s.BloomSyncManager = bloom_sync.NewManager(
+	//		s.GormDB,
+	//		bloomFilter,
+	//		syncConfig,
+	//	)
+	//
+	//	// 延迟启动同步
+	//	go func() {
+	//		time.Sleep(10 * time.Second) // 等待其他服务稳定
+	//		if err := s.BloomSyncManager.Start(s.ctx); err != nil {
+	//			logx.Errorf("布隆过滤器同步启动失败: %v", err)
+	//		} else {
+	//			logx.Info("布隆过滤器同步管理器启动成功")
+	//		}
+	//	}()
+	//
+	//	// 注册关闭函数
+	//	s.registerShutdownFunc(func() {
+	//		if s.BloomSyncManager != nil {
+	//			s.BloomSyncManager.Stop()
+	//			logx.Info("布隆过滤器同步管理器已停止")
+	//		}
+	//	})
+	//}
+
+	logx.Infof("布隆过滤器初始化成功，容量: %d，错误率: %.4f",
+		bfConfig.ExpectedElements, bfConfig.FalsePositiveRate)
+
+	return nil
 }
 
 // registerShutdownFunc 注册关闭函数

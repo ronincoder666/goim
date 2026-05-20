@@ -1,0 +1,1 @@
+{"@timestamp":"2026-04-25T18:00:40.158+08:00","caller":"proc/shutdown.go:84","content":"Got signal 2, shutting down...","level":"info"}

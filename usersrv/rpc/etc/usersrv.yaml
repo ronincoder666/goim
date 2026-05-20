@@ -34,3 +34,76 @@ Upload:
     - image/webp
   AvatarPath: avatars
   ChunkSize: 1048576    # 1MB 分块大小
+
+UserToken:
+  AccessSecret: ad879037-c7a4-4063-9236-6bfc35d54b7d
+  AccessExpire: 8640000000 #有效期为一天
+
+
+BloomFilter:
+  Redis:
+    Host: 127.0.0.1:6380
+    Pass: "123456"
+    Type: node
+  KeyPrefix: "user:bloom:"
+  ExpectedElements: 10000000  # 预计元素数量
+  FalsePositiveRate: 0.001   # 误判率
+  Enable: true
+  EnableAutoSync: true
+  Sync:
+    # 查询配置
+    QueryPageSize: 5000
+    QueryCursorSize: 10000
+    QueryTimeout: 30s
+    QueryMaxRetries: 3
+
+    # 处理配置
+    WorkerCount: 20
+    BatchSize: 1000
+    ProcessTimeout: 10s
+    ProcessMaxRetries: 3
+    RetryDelay: 1s
+
+    # 同步策略
+    # SyncMode: hybrid
+    SyncMode: "full"
+    FullSyncInterval: "6h"  # 每6小时同步一次
+    # FullSyncInterval: 24h
+    IncrSyncInterval: 5m
+    RealtimeSync: true
+
+    # 性能调优
+    MaxConcurrent: 50
+    MemoryLimitMB: 512
+    RateLimit: 2000
+
+    # 监控配置
+    EnableMetrics: true
+    MetricsInterval: 30s
+    ProgressInterval: 10s
+
+    # 容错配置
+    CheckpointFile: "data/bloom_checkpoint.json"
+    EnableCheckpoint: true
+    ErrorTolerance: 0.01
+
+    # 分布式配置
+    Distributed: false
+    InstanceID: "usersrv-01"
+    LockKey: "bloom:sync:lock"
+
+    # 启动时配置
+    SyncOnStart: true
+    PreloadCache: true
+    CacheTTL: 1h
+
+
+# 日志配置
+Log:
+  Mode: file  # 文件模式
+  Path: ./logs/usersrv  # 日志文件路径
+  Level: debug  # 日志级别
+  Compress: true  # 是否压缩
+  KeepDays: 30  # 保留天数
+  MaxSize: 128  # 单个文件最大大小(MB)
+  Rotation: daily  # 轮转方式: daily-按天, size-按大小
